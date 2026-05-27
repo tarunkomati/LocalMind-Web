@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalMind OS - Local-First Knowledge Workspace</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A private local-first knowledge workspace for document ingestion, semantic search, grounded chat, and offline AI exploration. Powered by Next.js, FastAPI, FAISS, and local GGUF models.">
+  <meta name="keywords" content="Local RAG, Offline AI, Private Document Search, FAISS Vector retrieval, GGUF models, Llama-cpp, Study workspace, Knowledge Graph">
+  <meta name="author" content="LocalMind Team">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Floating Ambient Glows -->
+  <div class="ambient-glows">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <!-- Security Gate / Lock Screen Overlay -->
+  <div id="security-gate" class="security-gate-overlay">
+    <div class="security-card shell-panel animate-rise">
+      <div class="security-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 id="security-title" class="font-display">Initialize Local Vault</h2>
+      <p id="security-description">Set a passphrase to encrypt your persisted local knowledge base, activity logs, and vector coordinates.</p>
+      
+      <form id="security-form" class="space-y-4">
+        <div class="input-group">
+          <input type="password" id="vault-passphrase" class="input-shell" placeholder="Enter secure passphrase" required autocomplete="current-password">
+          <span class="input-hint">Passphrase remains 100% offline inside your browser's local sandbox.</span>
+        </div>
+        <button type="submit" id="btn-security-submit" class="btn-primary w-full">Set Vault Passphrase</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div id="app-container" class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="favicon.svg" alt="LocalMind OS Logo" class="brand-icon">
+        </div>
+        <div class="brand-info">
+          <h1 class="brand-name font-display">LocalMind OS</h1>
+          <span class="brand-version">v1.2.0 • Offline</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">Showcase</div>
+        <button type="button" class="nav-item active" data-tab="landing">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Showcase Home</span>
+        </button>
+
+        <div class="nav-section">Interactive Demo</div>
+        <button type="button" class="nav-item" data-tab="dashboard">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="upload">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>Upload Files</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="chat">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Trust-Mode Chat</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="search">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Semantic Search</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="graph">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="16"></line><line x1="6" y1="20" x2="6" y2="14"></line><line x1="12" y1="20" x2="12" y2="12"></line><line x1="18" y1="8" x2="18" y2="4"></line><line x1="6" y1="8" x2="6" y2="4"></line><line x1="12" y1="8" x2="12" y2="4"></line></svg>
+          <span>Graph Studio</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="models">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          <span>Model Hub</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="evaluate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          <span>Evaluate Stack</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="vault-status">
+          <div class="status-indicator"></div>
+          <div class="status-details">
+            <span class="status-title">Vault Locked</span>
+            <span class="status-sub">passphrase enabled</span>
+          </div>
+          <button type="button" id="btn-vault-lock" class="btn-icon" title="Lock Workspace">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content Workspace -->
+    <div class="workspace-wrapper">
+      
+      <!-- Top Header -->
+      <header class="workspace-header">
+        <div class="header-left">
+          <span class="eyebrow current-tab-eyebrow">LocalMind OS</span>
+          <h2 id="current-tab-title" class="header-page-title font-display">Showcase Home</h2>
+        </div>
+        <div class="header-right">
+          <div class="status-pill inline-flex items-center gap-2">
+            <span class="status-indicator-dot success"></span>
+            <span>Local Inference Engine: Active</span>
+          </div>
+          <button type="button" id="btn-quick-demo" class="btn-primary">Launch Live Demo</button>
+        </div>
+      </header>
+
+      <!-- Main Workspace Scrollable Container -->
+      <main class="workspace-content">
+        
+        <!-- ==================== TAB 1: LANDING PAGE ==================== -->
+        <section id="tab-landing" class="tab-pane active">
+          
+          <!-- Hero Section -->
+          <div class="hero-block shell-panel p-8 sm:p-12">
+            <div class="hero-content">
+              <span class="badge">PROTOTYPE SHOWCASE</span>
+              <h2 class="font-display mt-4">A Local-First Knowledge Workspace. Secured Offline.</h2>
+              <p class="mt-4">
+                LocalMind OS provides private document ingestion, hybrid semantic-lexical search, grounded confidence chat, and an interactive knowledge network graph. Everything is stored and computed in your private sandbox—no API keys required, no data leaks possible.
+              </p>
+              
+              <div class="hero-actions mt-8 flex flex-wrap gap-4">
+                <button type="button" class="btn-primary px-6 py-3" onclick="app.switchTab('dashboard')">Launch Live Workspace Simulator</button>
+                <a href="#architecture-ref" class="btn-secondary px-6 py-3">Explore Architecture</a>
+              </div>
+            </div>
+            <div class="hero-visual">
+              <div class="macbook-frame">
+                <div class="macbook-screen">
+                  <div class="mock-workspace-ui">
+                    <div class="mock-sidebar"></div>
+                    <div class="mock-main">
+                      <div class="mock-bar"></div>
+                      <div class="mock-grid">
+                        <div class="mock-card"></div>
+                        <div class="mock-card"></div>
+                      </div>
+                      <div class="mock-graph">
+                        <div class="mock-node mock-node-center"></div>
+                        <div class="mock-node" style="top:25%; left:30%;"></div>
+                        <div class="mock-node" style="top:70%; left:25%;"></div>
+                        <div class="mock-node" style="top:40%; left:80%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Grid -->
+          <div class="section-title mt-12 mb-6">
+            <span class="eyebrow">Key Features</span>
+            <h3 class="font-display">What makes LocalMind OS distinct.</h3>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            
+            <div class="shell-panel p-6 feature-card">
+              <div class="feature-icon accent-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <h4 class="font-display font-semibold mt-4 text-white">Local-First Vault Encryption</h4>
+              <p class="mt-2 text-zinc-400 text-sm leading-6">
+                All persisted runtime data, files, and vector indices are encrypted using a passphrase via AES-GCM and Scrypt key derivation. Rebuild and index only when authenticated.
+              </p>
+            </div>
+
+            <div class="shell-panel p-6 feature-card">
+              <div class="feature-icon accent-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </div>
+              <h4 class="font-display font-semibold mt-4 text-white">Hybrid Retrieval Pipeline</h4>
+              <p class="mt-2 text-zinc-400 text-sm leading-6">
+                SentenceTransformers local embedding models drive dense vector search, combined with BM25 lexical matches. Fine-tuned locally with optional cross-encoder rerankers.
+              </p>
+            </div>
+
+            <div class="shell-panel p-6 feature-card">
+              <div class="feature-icon accent-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              </div>
+              <h4 class="font-display font-semibold mt-4 text-white">Grounded Trust Mode Chat</h4>
+              <p class="mt-2 text-zinc-400 text-sm leading-6">
+                Includes a strict confidence-based mode that declines to guess if evidence quality falls short, instead providing source scope correction parameters to help you adjust settings.
+              </p>
+            </div>
+
+            <div class="shell-panel p-6 feature-card">
+              <div class="feature-icon accent-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              </div>
+              <h4 class="font-display font-semibold mt-4 text-white">Adaptive Study Workflows</h4>
+              <p class="mt-2 text-zinc-400 text-sm leading-6">
+                Go beyond plain chats. Convert documents instantly into structured study guides, flippable offline flashcards, or interactive checkable multiple-choice quizzes with explanations.
+              </p>
+            </div>
+
+            <div class="shell-panel p-6 feature-card">
+              <div class="feature-icon accent-5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              </div>
+              <h4 class="font-display font-semibold mt-4 text-white">Interactive Graph Studio</h4>
+              <p class="mt-2 text-zinc-400 text-sm leading-6">
+                A beautiful, low-overhead SVG map. Groups files, topics, and human actors into visual clusters, allowing neighborhood highlights and connections scanning.
+              </p>
+            </div>
+
+            <div class="shell-panel p-6 feature-card">
+              <div class="feature-icon accent-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+              </div>
+              <h4 class="font-display font-semibold mt-4 text-white">Offline Model Hub & GGUF</h4>
+              <p class="mt-2 text-zinc-400 text-sm leading-6">
+                Configures local LLMs (e.g., Qwen 2.5 1.5B/3B Q4_K_M) via `llama-cpp-python`, allowing complete offline AI execution tailored to low-RAM processors.
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Architecture & Stack Diagram -->
+          <div id="architecture-ref" class="section-title mt-12 mb-6">
+            <span class="eyebrow">Technical Blueprint</span>
+            <h3 class="font-display">Architecture & Local AI Stack</h3>
+          </div>
+
+          <div class="shell-panel p-6 sm:p-8">
+            <div class="grid gap-8 lg:grid-cols-[1fr_minmax(320px,400px)]">
+              <div>
+                <h4 class="font-display text-xl font-medium text-white mb-4">Pipeline Execution Layer</h4>
+                
+                <!-- Architecture Roadmap Layout -->
+                <div class="arch-flow">
+                  <div class="flow-step">
+                    <span class="step-num">1</span>
+                    <div class="step-details">
+                      <h5>Document Ingest & Parser</h5>
+                      <p>Persists file uploads offline under `backend/data`. Parses with heading-aware structures via PyMuPDF.</p>
+                    </div>
+                  </div>
+                  <div class="flow-step">
+                    <span class="step-num">2</span>
+                    <div class="step-details">
+                      <h5>Semantic Overlay Chunking</h5>
+                      <p>Slices docs with heading anchors and customizable overlap parameters to maximize retrieval coherence.</p>
+                    </div>
+                  </div>
+                  <div class="flow-step">
+                    <span class="step-num">3</span>
+                    <div class="step-details">
+                      <h5>Local Vector Indexing (FAISS)</h5>
+                      <p>Embeds segments locally using sentence-transformers. Preserves similarity matrices in memory with FAISS.</p>
+                    </div>
+                  </div>
+                  <div class="flow-step">
+                    <span class="step-num">4</span>
+                    <div class="step-details">
+                      <h5>Hybrid Query & Cross-Reranker</h5>
+                      <p>Matches query terms lexically and semantically. Re-scores top elements through local cross-encoder models.</p>
+                    </div>
+                  </div>
+                  <div class="flow-step">
+                    <span class="step-num">5</span>
+                    <div class="step-details">
+                      <h5>GGUF Grounded Inference</h5>
+                      <p>Assembles prompts using the scoped evidence and processes the context offline in `llama-cpp` to stream grounded citations.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-6">
+                <h4 class="font-display text-xl font-medium text-white mb-4">Tech Stack Highlights</h4>
+                
+                <div class="metric-tile">
+                  <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Frontend Layer</div>
+                  <div class="text-sm font-medium text-white mt-1">Next.js 14, React 18, Tailwind CSS, TypeScript</div>
+                </div>
+
+                <div class="metric-tile">
+                  <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Backend Core</div>
+                  <div class="text-sm font-medium text-white mt-1">FastAPI, Uvicorn, Python-Persistance, PyMuPDF</div>
+                </div>
+
+                <div class="metric-tile">
+                  <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Retrieval & Search</div>
+                  <div class="text-sm font-medium text-white mt-1">FAISS, SentenceTransformers, Cross-Encoders</div>
+                </div>
+
+                <div class="metric-tile">
+                  <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Inference Runtime</div>
+                  <div class="text-sm font-medium text-white mt-1">llama-cpp-python, GGUF Format, Local CPU Quantizations</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA Banner -->
+          <div class="cta-banner mt-12 p-8 text-center rounded-[24px]">
+            <h3 class="font-display text-2xl sm:text-3xl text-white font-semibold">Ready to see it in action?</h3>
+            <p class="mt-2 text-zinc-300 text-sm sm:text-base max-w-2xl mx-auto">
+              Unlock the offline live workspace simulator below. Ingest mock documents, test the hybrid search scoring, run grounded RAG chat queries, and inspect entity groups!
+            </p>
+            <button type="button" class="btn-primary mt-6 px-8 py-3" onclick="app.switchTab('dashboard')">Launch Simulator Workspace</button>
+          </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-pane">
+          <div class="space-y-6">
+            
+            <div class="shell-panel p-6">
+              <div class="eyebrow">Overview</div>
+              <h3 class="font-display text-2xl font-semibold text-white mt-2">A clear view of your local AI workspace.</h3>
+              <p class="text-zinc-400 text-sm leading-6 mt-1">Check indexing status, active features, and model weights before you search files or initiate trust-mode chat.</p>
+              
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" class="btn-primary" onclick="app.switchTab('upload')">Ingest Files</button>
+                <button type="button" class="btn-secondary" onclick="app.switchTab('chat')">Open Chat</button>
+                <button type="button" class="btn-secondary" onclick="app.switchTab('graph')">View Graph</button>
+              </div>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div class="metric-tile">
+                <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Indexed Files</div>
+                <div id="stat-indexed-files" class="text-3xl font-display font-semibold text-white mt-2">3</div>
+                <div class="text-xs text-zinc-400 mt-1">Available in local database.</div>
+              </div>
+              <div class="metric-tile">
+                <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Total Chunks</div>
+                <div id="stat-total-chunks" class="text-3xl font-display font-semibold text-white mt-2">128</div>
+                <div class="text-xs text-zinc-400 mt-1">Ready for hybrid retrieval.</div>
+              </div>
+              <div class="metric-tile">
+                <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Graph Nodes</div>
+                <div id="stat-graph-nodes" class="text-3xl font-display font-semibold text-white mt-2">26</div>
+                <div class="text-xs text-zinc-400 mt-1">Linked in knowledge network.</div>
+              </div>
+              <div class="metric-tile">
+                <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Last Indexed</div>
+                <div id="stat-last-indexed" class="text-sm font-medium text-white mt-4">Just Now</div>
+                <div class="text-xs text-zinc-400 mt-1">Most recent parsing stamp.</div>
+              </div>
+            </div>
+
+            <!-- Pipeline status and features -->
+            <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Offline AI Stack</div>
+                <h4 class="font-display text-lg font-medium text-white mt-1">Local model and retrieval status</h4>
+                
+                <div class="grid gap-3 sm:grid-cols-2 mt-4">
+                  <div class="metric-tile">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">LLM</div>
+                    <div class="text-sm font-medium text-white mt-2">Qwen 2.5 1.5B Instruct</div>
+                    <div class="text-xs text-zinc-500 mt-1">Local GGUF (Q4_K_M)</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Embeddings</div>
+                    <div class="text-sm font-medium text-white mt-2">MiniLM-L6-v2</div>
+                    <div class="text-xs text-zinc-500 mt-1">ONNX runtime</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Reranker</div>
+                    <div class="text-sm font-medium text-white mt-2">bge-reranker-base</div>
+                    <div class="text-xs text-zinc-500 mt-1">Cross-Encoder (active)</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Chunking Engine</div>
+                    <div class="text-sm font-medium text-white mt-2">v2.1-HeadingOverlap</div>
+                    <div class="text-xs text-zinc-500 mt-1">Hierarchical context (current)</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex gap-2">
+                  <button type="button" class="btn-primary" onclick="app.switchTab('models')">Manage Models</button>
+                  <button type="button" class="btn-secondary" onclick="app.switchTab('evaluate')">Evaluate Latency</button>
+                </div>
+              </div>
+
+              <!-- Active features -->
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Capabilities</div>
+                <h4 class="font-display text-lg font-medium text-white mt-1">What is active right now</h4>
+                
+                <div class="space-y-3 mt-4">
+                  <div class="feature-status-item">
+                    <div class="feature-title-row">
+                      <span class="text-sm font-medium text-white">Encrypted Persistence Vault</span>
+                      <span class="status-pill text-[10px]">active</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 mt-1">Vault state is verified. Local documents encrypted using Scrypt algorithm.</p>
+                  </div>
+                  <div class="feature-status-item">
+                    <div class="feature-title-row">
+                      <span class="text-sm font-medium text-white">Hybrid Retrieval Matrix</span>
+                      <span class="status-pill text-[10px]">active</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 mt-1">Combining lexical BM25 token frequencies and dense FAISS vector weights.</p>
+                  </div>
+                  <div class="feature-status-item">
+                    <div class="feature-title-row">
+                      <span class="text-sm font-medium text-white">Study Guide Compiler</span>
+                      <span class="status-pill text-[10px]">active</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 mt-1">Parses grounded evidence chunks into structured summaries, cards, and quizzes.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Insights grid -->
+            <div class="grid gap-6 lg:grid-cols-2">
+              
+              <!-- Recent activity -->
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Recent Activity</div>
+                <h4 class="font-display text-lg font-medium text-white mt-1">Queries & weak topics</h4>
+                
+                <div class="grid gap-3 sm:grid-cols-2 mt-4">
+                  <div class="metric-tile">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Recent Queries</div>
+                    <div id="stat-recent-queries-count" class="text-3xl font-display font-semibold text-white mt-2">12</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-zinc-500">Weak Topics</div>
+                    <div id="stat-weak-topics-count" class="text-3xl font-display font-semibold text-white mt-2">4</div>
+                  </div>
+                </div>
+
+                <div class="space-y-2 mt-4" id="recent-queries-list">
+                  <!-- Generated dynamically -->
+                </div>
+              </div>
+
+              <!-- Top Searched Topics -->
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Topics</div>
+                <h4 class="font-display text-lg font-medium text-white mt-1">Most searched topic clusters</h4>
+                
+                <div class="space-y-2 mt-4" id="top-topics-list">
+                  <!-- Generated dynamically -->
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-white/6">
+                  <div class="text-xs font-semibold text-white uppercase tracking-wider text-zinc-400">Topics to Revisit</div>
+                  <div class="flex flex-wrap gap-2 mt-3" id="weak-topics-chips">
+                    <!-- Chips generated dynamically -->
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: UPLOAD ==================== -->
+        <section id="tab-upload" class="tab-pane">
+          <div class="space-y-6">
+            
+            <div class="shell-panel p-6">
+              <div class="eyebrow">Vault Ingestion</div>
+              <h3 class="font-display text-2xl font-semibold text-white mt-2">Ingest files into the encrypted index.</h3>
+              <p class="text-zinc-400 text-sm leading-6 mt-1">Drag files here or choose them manually. The ingestion pipeline extracts structure, chunks text with overlapping headers, builds embeddings, and registers nodes in the knowledge graph.</p>
+            </div>
+
+            <!-- Upload dropzone -->
+            <div id="dropzone" class="dropzone-block shell-panel text-center p-8 sm:p-12">
+              <input type="file" id="file-uploader" class="hidden-input" multiple accept=".pdf,.txt,.md,.json,.py,.js,.ts,.tsx">
+              <div class="dropzone-icon mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-500"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              </div>
+              <h4 class="font-display text-xl font-semibold text-white">Drag and drop documents here</h4>
+              <p class="text-zinc-400 text-sm max-w-md mx-auto mt-2">Supports PDF notes, markdown documentation, raw text, JSON, and source code files.</p>
+              <button type="button" id="btn-browse-files" class="btn-primary mt-6">Browse Local Files</button>
+              <div class="text-[10px] text-zinc-500 uppercase tracking-widest mt-4">Max size: 50MB per file • Offline encryption</div>
+            </div>
+
+            <!-- Dynamic progress indicator -->
+            <div id="ingest-progress-container" class="shell-panel p-5 hidden animate-rise">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <span id="ingest-file-name" class="text-sm font-semibold text-white">Processing notes.pdf</span>
+                  <span id="ingest-phase" class="text-xs text-zinc-500 ml-2">Chunking text...</span>
+                </div>
+                <span id="ingest-percentage" class="text-sm font-medium text-sky-400">45%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="ingest-progress-fill" class="progress-bar-fill" style="width: 45%;"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4 text-xs text-center text-zinc-400">
+                <div class="p-2 bg-white/2 rounded-[8px]">
+                  <span class="block text-zinc-500 text-[10px] uppercase">Chunks</span>
+                  <span id="ingest-stat-chunks" class="font-semibold text-white mt-1">-</span>
+                </div>
+                <div class="p-2 bg-white/2 rounded-[8px]">
+                  <span class="block text-zinc-500 text-[10px] uppercase">Embeddings</span>
+                  <span id="ingest-stat-embeds" class="font-semibold text-white mt-1">-</span>
+                </div>
+                <div class="p-2 bg-white/2 rounded-[8px]">
+                  <span class="block text-zinc-500 text-[10px] uppercase">Nodes Created</span>
+                  <span id="ingest-stat-nodes" class="font-semibold text-white mt-1">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ingested Source Catalog -->
+            <div class="shell-panel p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="font-display text-lg font-semibold text-white">Source Catalog</h4>
+                  <p class="text-xs text-zinc-500 mt-0.5">Documents registered inside your secure offline vault.</p>
+                </div>
+                <span id="catalog-count-badge" class="tag">3 files</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="catalog-table w-full">
+                  <thead>
+                    <tr>
+                      <th class="text-left">File Name</th>
+                      <th class="text-left">Type</th>
+                      <th class="text-left">Created Chunks</th>
+                      <th class="text-left">Size</th>
+                      <th class="text-left">Status</th>
+                      <th class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="catalog-list">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: TRUST CHAT ==================== -->
+        <section id="tab-chat" class="tab-pane">
+          <div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+            
+            <!-- Left Chat Workspace -->
+            <div class="space-y-6 flex flex-col min-h-[700px]">
+              
+              <!-- Header info card -->
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Trust Mode Chat</div>
+                <h3 class="font-display text-2xl font-semibold text-white mt-2">Scoped, Grounded, Secure.</h3>
+                <p class="text-zinc-400 text-sm leading-6 mt-1">Ask questions over your private documents. Switch answer formats, constrain source scopes, and enable strict trust thresholds.</p>
+                
+                <div class="grid grid-cols-4 gap-2 mt-4 text-center">
+                  <div class="metric-tile p-3">
+                    <span class="block text-[9px] uppercase tracking-wider text-zinc-500">Messages</span>
+                    <span id="chat-stat-messages" class="text-xl font-display font-semibold text-white mt-1">0</span>
+                  </div>
+                  <div class="metric-tile p-3">
+                    <span class="block text-[9px] uppercase tracking-wider text-zinc-500">Used Sources</span>
+                    <span id="chat-stat-sources" class="text-xl font-display font-semibold text-white mt-1">0</span>
+                  </div>
+                  <div class="metric-tile p-3">
+                    <span class="block text-[9px] uppercase tracking-wider text-zinc-500">Grounded Replies</span>
+                    <span id="chat-stat-grounded" class="text-xl font-display font-semibold text-white mt-1">0</span>
+                  </div>
+                  <div class="metric-tile p-3">
+                    <span class="block text-[9px] uppercase tracking-wider text-zinc-500">Scoped Files</span>
+                    <span id="chat-stat-scoped" class="text-xl font-display font-semibold text-white mt-1">All</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scope Selection Drawer -->
+              <div class="shell-panel p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Scope Context Filter</span>
+                    <span class="text-[10px] text-zinc-500 block">Select files to constrain search retrieval, or ask from all.</span>
+                  </div>
+                  <button type="button" id="btn-clear-scope" class="btn-secondary text-[11px] px-2 py-1 hidden">Reset Scope</button>
+                </div>
+                <div class="flex flex-wrap gap-2" id="chat-file-scope-selector">
+                  <!-- Filled dynamically with files in catalog -->
+                </div>
+              </div>
+
+              <!-- Messages Conversation Stream -->
+              <div class="shell-panel p-4 flex-1 flex flex-col justify-between conversation-panel">
+                <div class="messages-scroll-area space-y-4" id="chat-conversation-stream">
+                  <!-- Empty state when no messages -->
+                  <div class="empty-chat-state text-center py-12 text-zinc-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 text-zinc-600"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <h5 class="text-sm font-semibold text-white">No active messages in local sandbox.</h5>
+                    <p class="text-xs max-w-sm mx-auto mt-2">Enter a query in the text area below or select a starter question in the right-hand panel to experience grounded RAG streaming.</p>
+                  </div>
+                </div>
+
+                <!-- Typewriter status indicator -->
+                <div id="chat-typing-indicator" class="hidden py-3 text-zinc-500 text-xs flex items-center gap-2">
+                  <div class="typing-dot"></div>
+                  <div class="typing-dot animate-delay-100"></div>
+                  <div class="typing-dot animate-delay-200"></div>
+                  <span class="ml-1 text-zinc-400 font-medium">LocalMind GGUF is thinking...</span>
+                </div>
+              </div>
+
+              <!-- Sticky Input Area -->
+              <div class="shell-panel p-4 sticky-bottom-bar">
+                <div class="flex gap-3">
+                  <textarea id="chat-input" class="input-shell resize-none flex-1 py-3" rows="2" placeholder="Ask a question about your local files..."></textarea>
+                  <div class="flex flex-col gap-2 shrink-0 w-[180px]">
+                    <button type="button" id="btn-chat-send" class="btn-primary h-12">Ask Brain</button>
+                    <div class="text-[9px] text-center text-zinc-500">Press Enter to send, Shift+Enter for new line</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Controls Sidebar -->
+            <div class="space-y-6">
+              
+              <!-- Chat style parameters -->
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Parameters</div>
+                <h4 class="font-display text-lg font-semibold text-white mt-1">Answer setup</h4>
+                
+                <div class="space-y-4 mt-4">
+                  
+                  <!-- Answer Style Modes -->
+                  <div>
+                    <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">Answer Mode</span>
+                    <div class="grid gap-2 mt-2">
+                      <button type="button" class="btn-mode-select active" data-mode="answer">
+                        <span class="mode-label">Direct Grounded Answer</span>
+                        <span class="mode-desc">Standard semantic citation matching</span>
+                      </button>
+                      <button type="button" class="btn-mode-select" data-mode="study_guide">
+                        <span class="mode-label">Study Guide Outline</span>
+                        <span class="mode-desc">Core ideas plus recall review checks</span>
+                      </button>
+                      <button type="button" class="btn-mode-select" data-mode="flashcards">
+                        <span class="mode-label">Interactive Flashcards</span>
+                        <span class="mode-desc">Short flippable Q/A cards from facts</span>
+                      </button>
+                      <button type="button" class="btn-mode-select" data-mode="quiz">
+                        <span class="mode-label">Checkable Quiz</span>
+                        <span class="mode-desc">Simulated tests with immediate grading</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- top_k selection -->
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">Context top_k</span>
+                      <span id="label-top-k" class="text-xs text-sky-400 font-semibold">6 sources</span>
+                    </div>
+                    <input type="range" id="chat-top-k" min="4" max="8" step="2" value="6" class="range-slider w-full mt-2">
+                    <span class="text-[9px] text-zinc-500 block mt-1">Higher values grab wider context but raise processing latency.</span>
+                  </div>
+
+                  <!-- Trust Mode Switcher -->
+                  <div class="rounded-[16px] border border-white/8 bg-white/2 p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-xs font-semibold text-white block">Strict Trust Mode</span>
+                        <span class="text-[10px] text-zinc-400 leading-normal block mt-0.5">Refuse answers if evidence metrics are weak. Prevent hallucinations.</span>
+                      </div>
+                      <button type="button" id="btn-toggle-trust-mode" class="toggle-switch active">
+                        <span class="switch-handle"></span>
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Starters -->
+              <div class="shell-panel p-5">
+                <div class="eyebrow">Examples</div>
+                <h4 class="font-display text-lg font-semibold text-white mt-1">Starter Questions</h4>
+                <p class="text-xs text-zinc-500 mt-0.5">Try these preloaded prompts inside the mock workspace:</p>
+                
+                <div class="space-y-2 mt-4">
+                  <button type="button" class="btn-starter-prompt" data-prompt="Explain TCP congestion control in 5 points from my notes">
+                    "Explain TCP congestion control in 5 points from my notes"
+                  </button>
+                  <button type="button" class="btn-starter-prompt" data-prompt="Compare Cross Entropy vs MSE from my materials">
+                    "Compare Cross Entropy vs MSE from my materials"
+                  </button>
+                  <button type="button" class="btn-starter-prompt" data-prompt="Make a 7-day revision plan using weak topics">
+                    "Make a 7-day revision plan using weak topics"
+                  </button>
+                </div>
+              </div>
+
+              <!-- Evidence Panel (Inside sidebar) -->
+              <div class="shell-panel p-5" id="evidence-inspector-panel">
+                <div class="eyebrow">Evidence Panel</div>
+                <h4 class="font-display text-lg font-semibold text-white mt-1">Source inspection</h4>
+                <p class="text-xs text-zinc-500 mt-0.5" id="evidence-panel-hint">Select a grounded citation (e.g. [1]) inside the chat stream to inspect the exact retrieved text segment.</p>
+                
+                <div id="evidence-panel-content" class="hidden space-y-3 mt-4 animate-rise">
+                  <div class="flex items-center justify-between">
+                    <span id="evidence-citation-id" class="tag bg-sky-300/10 text-sky-400 border-sky-300/20">[Citation 1]</span>
+                    <span id="evidence-confidence" class="tag bg-emerald-300/10 text-emerald-400 border-emerald-300/20">Score 0.89</span>
+                  </div>
+                  <div class="text-xs text-zinc-400">
+                    <span class="block text-[10px] text-zinc-500 uppercase">Origin Source</span>
+                    <span id="evidence-origin-file" class="font-semibold text-white">lecture_notes_tcp.pdf</span>
+                  </div>
+                  <div class="text-xs text-zinc-400">
+                    <span class="block text-[10px] text-zinc-500 uppercase">Section Path</span>
+                    <span id="evidence-section-path" class="text-white">TCP Transport > Congestion Methods</span>
+                  </div>
+                  <div class="p-3 bg-white/2 rounded-[12px] border border-white/6 max-h-[220px] overflow-auto">
+                    <p id="evidence-text-snippet" class="text-xs leading-5 text-zinc-300"></p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: SEMANTIC SEARCH ==================== -->
+        <section id="tab-search" class="tab-pane">
+          <div class="space-y-6">
+            
+            <div class="shell-panel p-6">
+              <div class="eyebrow">Search Engine</div>
+              <h3 class="font-display text-2xl font-semibold text-white mt-2">Vector & Lexical Search Workspace.</h3>
+              <p class="text-zinc-400 text-sm leading-6 mt-1">Inspect retrieval results before generation. Enter keywords to run parallel dense vector and BM25 queries, showing confidence margins and re-scored coordinates.</p>
+            </div>
+
+            <!-- Search control block -->
+            <div class="shell-panel p-5">
+              <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+                <input type="text" id="search-query-input" class="input-shell flex-1" placeholder="Type search keywords or conceptual queries (e.g. TCP window algorithms, cross entropy derivatives)...">
+                <div class="flex gap-2">
+                  <button type="button" id="btn-search-execute" class="btn-primary px-6 h-12">Execute Search</button>
+                  <button type="button" id="btn-search-clear" class="btn-secondary px-4 h-12">Clear</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-white/6 text-xs text-zinc-500">
+                <div class="flex items-center gap-4">
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" id="search-enable-reranker" checked class="rounded border-white/10 bg-white/5 text-sky-400">
+                    <span>Enable Cross-Encoder Reranking</span>
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" id="search-dense-only" class="rounded border-white/10 bg-white/5 text-sky-400">
+                    <span>Dense Vector Only (No Lexical BM25)</span>
+                  </label>
+                </div>
+                <span>Catalog size: <strong id="search-catalog-count" class="text-white">3 files</strong> indexed</span>
+              </div>
+            </div>
+
+            <!-- Results container -->
+            <div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+              
+              <!-- Left Results list -->
+              <div class="shell-panel p-5 space-y-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold" id="search-results-summary">Retrieval Chunks</span>
+                  <div class="status-pill text-[10px]">Indexed & Reranked</div>
+                </div>
+
+                <div class="space-y-3" id="search-results-list">
+                  <!-- Empty results state -->
+                  <div class="text-center py-12 text-zinc-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 text-zinc-600"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <h5 class="text-sm font-semibold text-white">No active search queries executed.</h5>
+                    <p class="text-xs max-w-sm mx-auto mt-2">Enter a concept inside the query box above and press search to view semantic similarity scoring in your offline database.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right analysis details -->
+              <div class="space-y-6">
+                
+                <div class="shell-panel p-5">
+                  <div class="eyebrow">Metrics</div>
+                  <h4 class="font-display text-lg font-semibold text-white mt-1">Retrieval Metrics</h4>
+                  
+                  <div class="space-y-4 mt-4">
+                    <div class="metric-tile">
+                      <div class="text-[10px] uppercase tracking-wider text-zinc-500">Embedding Precision</div>
+                      <div class="text-2xl font-display font-semibold text-white mt-1">94.2%</div>
+                      <div class="text-[10px] text-zinc-400 mt-0.5">MiniLM-L6 cosine metrics vs text matching</div>
+                    </div>
+                    <div class="metric-tile">
+                      <div class="text-[10px] uppercase tracking-wider text-zinc-500">Rerank Coherence</div>
+                      <div class="text-2xl font-display font-semibold text-white mt-1">0.86</div>
+                      <div class="text-[10px] text-zinc-400 mt-0.5">Confidence threshold on top-4 items</div>
+                    </div>
+                    <div class="metric-tile">
+                      <div class="text-[10px] uppercase tracking-wider text-zinc-500">Avg Similarity Latency</div>
+                      <div class="text-2xl font-display font-semibold text-white mt-1">12ms</div>
+                      <div class="text-[10px] text-zinc-400 mt-0.5">FAISS runtime computation on CPU</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="shell-panel p-5">
+                  <div class="eyebrow">Search Tips</div>
+                  <h4 class="font-display text-lg font-semibold text-white mt-1">How retrieval works</h4>
+                  <ul class="space-y-3 mt-4 text-xs leading-5 text-zinc-400">
+                    <li>
+                      <strong class="text-white">Semantic Search:</strong> Dense vector vectors match *concepts* even if they use completely different terminology (e.g. "congestion control" matching "sliding window size").
+                    </li>
+                    <li>
+                      <strong class="text-white">Lexical Score:</strong> Traditional BM25 keyword frequency search matches exact numbers or jargon labels.
+                    </li>
+                    <li>
+                      <strong class="text-white">Reranking:</strong> Takes the top-k results from vector/lexical search and passes them to a heavier deep-learning model to evaluate the precise context fit.
+                    </li>
+                  </ul>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: GRAPH STUDIO ==================== -->
+        <section id="tab-graph" class="tab-pane">
+          <div class="space-y-6">
+            
+            <div class="shell-panel p-6">
+              <div class="eyebrow">Graph Studio</div>
+              <h3 class="font-display text-2xl font-semibold text-white mt-2">Knowledge constellation interface.</h3>
+              <p class="text-zinc-400 text-sm leading-6 mt-1">Isolate entity nodes, trace key cross-document intersections, and inspect relation lanes. Grouped into documents, project structures, named people, and central topics.</p>
+            </div>
+
+            <!-- Graph Workspace Control Grid -->
+            <div class="shell-panel p-5">
+              <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold block mb-2">Search nodes</span>
+                  <input type="text" id="graph-search-input" class="input-shell py-2" placeholder="Search node label...">
+                </div>
+                <div>
+                  <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold block mb-2">Node Type Filter</span>
+                  <select id="graph-type-filter" class="input-shell py-2">
+                    <option value="all">All Entity Groups</option>
+                    <option value="doc">Documents</option>
+                    <option value="topic">Topic Clusters</option>
+                    <option value="project">Project Lanes</option>
+                    <option value="person">People</option>
+                    <option value="other">Others</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold block mb-2">Constellation Density</span>
+                  <select id="graph-density-filter" class="input-shell py-2">
+                    <option value="140">Balanced Connections</option>
+                    <option value="80">Quiet Overview</option>
+                    <option value="220">Dense Matrix</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <button type="button" id="btn-toggle-graph-focus" class="btn-secondary w-full py-2 h-11 text-xs uppercase tracking-widest">
+                    Spotlight: Off
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Canvas Grid Layout -->
+            <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
+              
+              <!-- Left SVG Stage -->
+              <div class="shell-panel p-0 overflow-hidden relative border border-white/8 bg-[#050c15] shadow-inner min-h-[580px] flex flex-col">
+                <div class="absolute top-4 left-4 z-10 flex gap-2">
+                  <div class="tag bg-black/40 border-white/10 backdrop-blur">Knowledge stage</div>
+                  <div class="tag bg-black/40 border-white/10 backdrop-blur" id="graph-counter-tag">26 nodes | 42 edges</div>
+                </div>
+                <div class="absolute bottom-4 left-4 z-10 flex flex-wrap gap-2 text-[9px] uppercase tracking-wider text-zinc-400">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#d5b071"></span> Doc</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#7c9fe6"></span> Topic</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#71c7bb"></span> Project</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#7bd3a7"></span> Person</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#8d96a7"></span> Other</span>
+                </div>
+                
+                <!-- Main Canvas SVG element -->
+                <div class="flex-1 flex items-center justify-center p-2">
+                  <svg id="graph-stage-svg" viewBox="0 0 1220 780" class="w-full h-full min-h-[520px] select-none">
+                    <!-- Dynamic rendering under app.js -->
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Right Inspector panel -->
+              <div class="space-y-6">
+                
+                <div class="shell-panel p-5">
+                  <div class="eyebrow">Inspector</div>
+                  <h4 class="font-display text-lg font-semibold text-white mt-1">Node Inspector</h4>
+                  <p class="text-xs text-zinc-500 mt-0.5">Click a node on the stage to pin its context and connections.</p>
+                  
+                  <div id="graph-inspector-empty" class="py-12 text-center text-zinc-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span class="text-xs block">No node currently pinned.</span>
+                  </div>
+
+                  <div id="graph-inspector-content" class="hidden space-y-4 mt-4 animate-rise">
+                    <div class="rounded-[16px] border border-white/10 bg-white/2 p-4">
+                      <div class="flex flex-wrap gap-2 mb-2">
+                        <span id="inspector-node-type" class="tag bg-sky-300/10 text-sky-400">doc</span>
+                        <span id="inspector-node-degree" class="tag">6 connections</span>
+                      </div>
+                      <h5 id="inspector-node-label" class="text-xl font-semibold text-white mt-2">lecture_notes_tcp.pdf</h5>
+                      <span id="inspector-node-desc" class="text-xs text-zinc-400 mt-2 block">Source material document with 45 chunks and 12 linked conceptual keywords.</span>
+                    </div>
+
+                    <div>
+                      <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold block mb-2">Linked Associations</span>
+                      <div class="space-y-2 max-h-[220px] overflow-auto pr-1" id="inspector-relations-list">
+                        <!-- Filled dynamically -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="shell-panel p-5">
+                  <div class="eyebrow">Constellations</div>
+                  <h4 class="font-display text-lg font-semibold text-white mt-1">Relation breakdown</h4>
+                  <div class="space-y-2 mt-4 text-xs" id="graph-relation-breakdown">
+                    <!-- Filled dynamically -->
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: MODEL HUB ==================== -->
+        <section id="tab-models" class="tab-pane">
+          <div class="space-y-6">
+            
+            <div class="shell-panel p-6">
+              <div class="eyebrow">Model Management</div>
+              <h3 class="font-display text-2xl font-semibold text-white mt-2">Local AI stack weights config.</h3>
+              <p class="text-zinc-400 text-sm leading-6 mt-1">LocalMind OS downloads and loads model weights inside `backend/models`. Below is the status check and download compatibility checker for offline execution.</p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              
+              <!-- Card: LLM -->
+              <div class="shell-panel p-5 flex flex-col justify-between min-h-[280px]">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="tag">LLM (GGUF)</span>
+                    <span class="status-pill text-[10px]">Loaded</span>
+                  </div>
+                  <h4 class="font-display text-xl font-semibold text-white">Qwen 2.5 1.5B Instruct</h4>
+                  <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Quantization: Q4_K_M. Small footprint but extremely coherent instruction-following for 8GB laptops. Recommended CPU fallback.</p>
+                  
+                  <div class="progress-bar-bg mt-4">
+                    <div class="progress-bar-fill success" style="width: 100%;"></div>
+                  </div>
+                  <span class="text-[9px] text-zinc-500 mt-1 block">File size: 1.1GB • Loaded in local memory</span>
+                </div>
+                <button type="button" class="btn-secondary w-full text-xs py-2 mt-4" disabled>Active Model</button>
+              </div>
+
+              <!-- Card: Embedding model -->
+              <div class="shell-panel p-5 flex flex-col justify-between min-h-[280px]">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="tag">Embedding Pipeline</span>
+                    <span class="status-pill text-[10px]">Loaded</span>
+                  </div>
+                  <h4 class="font-display text-xl font-semibold text-white">all-MiniLM-L6-v2</h4>
+                  <p class="text-xs text-zinc-400 mt-2 leading-relaxed">SentenceTransformer ONNX model. Perfect chunk vector extraction. Lightweight and completes inference under 15ms.</p>
+                  
+                  <div class="progress-bar-bg mt-4">
+                    <div class="progress-bar-fill success" style="width: 100%;"></div>
+                  </div>
+                  <span class="text-[9px] text-zinc-500 mt-1 block">File size: 90MB • Loaded in memory</span>
+                </div>
+                <button type="button" class="btn-secondary w-full text-xs py-2 mt-4" disabled>Active Embedder</button>
+              </div>
+
+              <!-- Card: Reranker model -->
+              <div class="shell-panel p-5 flex flex-col justify-between min-h-[280px]">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="tag">Cross-Encoder</span>
+                    <span class="status-pill text-[10px]">Loaded</span>
+                  </div>
+                  <h4 class="font-display text-xl font-semibold text-white">bge-reranker-base</h4>
+                  <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Evaluates retrieved context accuracy. Substantially improves study guide coherence and trust chat refuse logic.</p>
+                  
+                  <div class="progress-bar-bg mt-4">
+                    <div class="progress-bar-fill success" style="width: 100%;"></div>
+                  </div>
+                  <span class="text-[9px] text-zinc-500 mt-1 block">File size: 280MB • Loaded in memory</span>
+                </div>
+                <button type="button" class="btn-secondary w-full text-xs py-2 mt-4" disabled>Active Reranker</button>
+              </div>
+
+            </div>
+
+            <!-- Hardware Checker -->
+            <div class="shell-panel p-6">
+              <h4 class="font-display text-lg font-semibold text-white mb-2">Local RAM Hardware Guide</h4>
+              <p class="text-zinc-400 text-xs mb-4">Find weights tailored to your local specs. Quantized binaries avoid CPU swap lags.</p>
+              
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div class="p-4 bg-white/2 rounded-[14px] border border-white/6">
+                  <span class="text-xs font-semibold text-white block">8GB RAM Laptop</span>
+                  <ul class="text-[11px] text-zinc-400 mt-2 space-y-1 leading-relaxed">
+                    <li>• LLM: Qwen2.5-1.5B (Q4_K_M)</li>
+                    <li>• Embeddings: MiniLM-L6</li>
+                    <li>• Reranker: Lexical fallback (none)</li>
+                  </ul>
+                  <span class="tag bg-sky-300/10 text-sky-400 border-none text-[9px] mt-3 inline-block">Highly Fluid</span>
+                </div>
+                <div class="p-4 bg-white/2 rounded-[14px] border border-white/6">
+                  <span class="text-xs font-semibold text-white block">16GB RAM Machine</span>
+                  <ul class="text-[11px] text-zinc-400 mt-2 space-y-1 leading-relaxed">
+                    <li>• LLM: Llama-3-8B (Q4_K_M)</li>
+                    <li>• Embeddings: bge-small-en-v1.5</li>
+                    <li>• Reranker: bge-reranker-base</li>
+                  </ul>
+                  <span class="tag bg-emerald-300/10 text-emerald-400 border-none text-[9px] mt-3 inline-block">Best Balanced</span>
+                </div>
+                <div class="p-4 bg-white/2 rounded-[14px] border border-white/6">
+                  <span class="text-xs font-semibold text-white block">32GB+ Desktop (with GPU)</span>
+                  <ul class="text-[11px] text-zinc-400 mt-2 space-y-1 leading-relaxed">
+                    <li>• LLM: Mistral-7B (Q8_0 / Unquantized)</li>
+                    <li>• Embeddings: bge-large-en-v1.5</li>
+                    <li>• Reranker: bge-reranker-large</li>
+                  </ul>
+                  <span class="tag bg-purple-300/10 text-purple-400 border-none text-[9px] mt-3 inline-block">Ultra Precision</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 8: EVALUATE ==================== -->
+        <section id="tab-evaluate" class="tab-pane">
+          <div class="space-y-6">
+            
+            <div class="shell-panel p-6">
+              <div class="eyebrow">RAG Evaluation</div>
+              <h3 class="font-display text-2xl font-semibold text-white mt-2">Retrieval and Inference Latency Benchmarks.</h3>
+              <p class="text-zinc-400 text-sm leading-6 mt-1">Local CPU benchmarks run automatically when evaluating the model pipeline. Review context accuracy matrices below.</p>
+            </div>
+
+            <!-- Charts metrics grid -->
+            <div class="grid gap-6 md:grid-cols-2">
+              
+              <!-- Retrieval precision chart -->
+              <div class="shell-panel p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-display text-sm font-semibold text-white">Retrieval Precision by top_k</h4>
+                  <span class="tag">miniLM vs bge</span>
+                </div>
+                
+                <div class="space-y-3 mt-4">
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                      <span>Precision @ top-4</span>
+                      <span class="text-white font-medium">84.2%</span>
+                    </div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 84%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                      <span>Precision @ top-6</span>
+                      <span class="text-white font-medium">91.8%</span>
+                    </div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 91.8%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                      <span>Precision @ top-8</span>
+                      <span class="text-white font-medium">95.4%</span>
+                    </div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 95.4%;"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CPU Generation speeds -->
+              <div class="shell-panel p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-display text-sm font-semibold text-white">Generation Latency by Quantization</h4>
+                  <span class="tag">qwen2.5-1.5b</span>
+                </div>
+                
+                <div class="space-y-3 mt-4">
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                      <span>Unquantized FP16 (CPU Swap lag)</span>
+                      <span class="text-red-400 font-medium">320ms / token</span>
+                    </div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill danger" style="width: 90%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                      <span>Quantized Q8_0 (8-bit)</span>
+                      <span class="text-amber-400 font-medium">42ms / token</span>
+                    </div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill warn" style="width: 45%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                      <span>Quantized Q4_K_M (4-bit - Active)</span>
+                      <span class="text-emerald-400 font-medium">18ms / token</span>
+                    </div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill success" style="width: 18%;"></div></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Pipeline inspection -->
+            <div class="shell-panel p-5">
+              <h4 class="font-display text-base font-semibold text-white mb-3">Offline Confidence Indicators</h4>
+              <div class="overflow-x-auto">
+                <table class="catalog-table w-full text-xs">
+                  <thead>
+                    <tr>
+                      <th class="text-left">Evaluation metric</th>
+                      <th class="text-left">Method</th>
+                      <th class="text-left">Target Threshold</th>
+                      <th class="text-left">Actual value</th>
+                      <th class="text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="font-semibold text-white">Evidence coverage</td>
+                      <td>Cross-Encoder similarity ratio</td>
+                      <td>&gt; 0.65</td>
+                      <td>0.82</td>
+                      <td class="text-right text-emerald-400">Optimal</td>
+                    </tr>
+                    <tr>
+                      <td class="font-semibold text-white">Lexical hit rate</td>
+                      <td>BM25 keyword matches</td>
+                      <td>&gt; 0.50</td>
+                      <td>0.68</td>
+                      <td class="text-right text-emerald-400">Optimal</td>
+                    </tr>
+                    <tr>
+                      <td class="font-semibold text-white">Answer groundness</td>
+                      <td>Grounded token alignment vs prompt</td>
+                      <td>&gt; 0.85</td>
+                      <td>0.94</td>
+                      <td class="text-right text-emerald-400">Optimal</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Footer credits -->
+      <footer class="workspace-footer-copyright">
+        <p>© 2026 LocalMind OS • Encrypted Offline Knowledge Vault Workspace. Licensed under Apache 2.0.</p>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Toast Provider Container -->
+  <div id="toast-container" class="toast-wrapper"></div>
+
+  <!-- Main Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
